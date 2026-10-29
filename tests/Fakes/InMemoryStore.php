@@ -37,6 +37,15 @@ final class InMemoryStore implements MetadataStore
     /** When true, the next set() reports failure and then clears the flag. */
     public bool $failNextSet = false;
 
+    /**
+     * When true, the next put() throws and then clears the flag.
+     *
+     * Distinct from $failNextSet, which is the legacy harness seam. putOrphan() is deliberately
+     * unaffected: if the recovery write also failed there would be nothing to record, and the
+     * record-then-throw contract could not be driven at all.
+     */
+    public bool $failNextPut = false;
+
     public function __construct()
     {
         $this->connect();
@@ -49,6 +58,12 @@ final class InMemoryStore implements MetadataStore
                 'keys beginning with "%s" are reserved for the recovery log and cannot be written by a caller',
                 self::ORPHAN_PREFIX,
             ));
+        }
+
+        if ($this->failNextPut) {
+            $this->failNextPut = false;
+
+            throw new StorageException('simulated metadata write failure');
         }
 
         $this->storePayload($key, $record->toArray());

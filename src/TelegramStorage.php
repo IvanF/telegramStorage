@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace TelegramStorage;
 
+use TelegramStorage\Exception\InvalidResponseException;
+use TelegramStorage\Exception\MetadataWriteFailedException;
 use TelegramStorage\Exception\NotFoundException;
 use TelegramStorage\Exception\StorageException;
 use TelegramStorage\Exception\TokenExposureNotAcknowledgedException;
 use TelegramStorage\Metadata\MetadataStore;
+use TelegramStorage\Metadata\OrphanRecord;
 use TelegramStorage\Metadata\Record;
 use TelegramStorage\Telegram\ByteFetcher;
 use TelegramStorage\Telegram\TelegramGateway;
@@ -64,30 +67,148 @@ final class TelegramStorage
      *
      *     $client->put(hash_file('sha256', $path), $path);
      *
+     * The steps below are in execution order on purpose, because the ordering is the contract:
+     * the upload is the point of no return (D-15 — the Bot API offers no delete-from-history),
+     * so everything after it must leave the caller and the store informed.
+     *
      * @param string|resource|\SplFileInfo $body a path, an open stream, or a literal body
      *
-     * @throws StorageException when the key is unusable, the body carries a path marker that
-     *                          is unsafe, or the upload fails
+     * @throws InvalidResponseException     when the upload response carries no file id (SND-03)
+     * @throws MetadataWriteFailedException when the pointer could not be written (D-18)
+     * @throws StorageException             when the key is unusable, the body is unsafe, or the
+     *                                      upload fails
      */
     public function put(string $key, mixed $body): UploadedFile
     {
+        // 1. key
         if ($key === '') {
             throw new StorageException('the key must be a non-empty string');
         }
 
+        if (str_starts_with($key, MetadataStore::ORPHAN_PREFIX)) {
+            throw new StorageException(sprintf(
+                'keys beginning with "%s" are reserved for the recovery log and cannot be written by a caller',
+                MetadataStore::ORPHAN_PREFIX,
+            ));
+        }
+
+        // 2. body
         $gateway = $this->requireGateway();
         $resolved = PathInput::resolve($body);
 
+        // 3. upload — past this point nothing can be undone
         $uploaded = $gateway->upload($this->channel, $resolved->contents, $resolved->label);
 
-        $this->store->put($key, Record::fromUpload(
-            $uploaded->fileId,
-            $uploaded->byteSize,
-            time(),
-            $this->channel,
-        ));
+        // 4. validate BEFORE touching the primary keyspace (SND-03 / T-02-16)
+        if ($uploaded->fileId === '') {
+            $this->recordOrphan($key, $uploaded, 'invalid upload response: no document.file_id');
 
+            throw new InvalidResponseException(
+                sprintf('the upload response carried no document.file_id, so key "%s" was not recorded', $key),
+            );
+        }
+
+        // 5. write the pointer, recording an orphan if that fails (D-18's record-then-throw)
+        try {
+            $this->store->put($key, Record::fromUpload(
+                $uploaded->fileId,
+                $uploaded->byteSize,
+                time(),
+                $this->channel,
+            ));
+        } catch (StorageException $e) {
+            $this->recordOrphan($key, $uploaded, 'metadata write failed: ' . $e->getMessage());
+
+            throw new MetadataWriteFailedException(
+                sprintf('the upload succeeded but its metadata could not be written for key "%s"', $key),
+                $uploaded->fileId,
+                $e,
+            );
+        }
+
+        // 6.
         return $uploaded;
+    }
+
+    /**
+     * Re-attempt the pointer write for every recorded orphan.
+     *
+     * D-20 puts this on the client rather than the store because it needs the gateway: each
+     * orphan is re-validated with locate() before anything is written, so a file the provider
+     * has since dropped keeps its orphan row and is counted as failed (T-02-21). Single pass,
+     * no retry loop — retry policy is a later phase's concern.
+     *
+     * @return int the number of orphans successfully replayed
+     *
+     * @throws StorageException when the store itself fails while reading or writing
+     */
+    public function replayOrphans(): int
+    {
+        $gateway = $this->requireGateway();
+        $replayed = 0;
+
+        foreach ($this->store->orphans() as $prefixedKey => $orphan) {
+            // An orphan with no file id cannot be replayed, and must not be written blind.
+            if ($orphan->fileId === '') {
+                continue;
+            }
+
+            try {
+                $located = $gateway->locate($orphan->fileId);
+            } catch (NotFoundException | StorageException) {
+                // Gone, or unreachable: keep the row, write nothing.
+                continue;
+            }
+
+            $key = substr($prefixedKey, strlen(MetadataStore::ORPHAN_PREFIX));
+
+            $this->store->put($key, new Record(
+                $located->fileId,
+                $orphan->byteSize,
+                $orphan->failedAt,
+                $orphan->chatId,
+            ));
+
+            $this->store->forgetOrphan($prefixedKey);
+            $replayed++;
+        }
+
+        return $replayed;
+    }
+
+    /**
+     * The recovery log, keyed by the prefixed key.
+     *
+     * @return array<string, OrphanRecord>
+     *
+     * @throws StorageException
+     */
+    public function orphans(): array
+    {
+        return $this->store->orphans();
+    }
+
+    /**
+     * Record an upload whose pointer could not be written.
+     *
+     * Deliberately best-effort-fatal: if the recovery write itself fails, the StorageException
+     * propagates with the original failure chained, because the caller still must not see
+     * success. Never written through store->put() — the prefix is the store's to own (D-16).
+     *
+     * @throws StorageException
+     */
+    private function recordOrphan(string $key, UploadedFile $uploaded, string $reason): void
+    {
+        $this->store->putOrphan(
+            MetadataStore::ORPHAN_PREFIX . $key,
+            new OrphanRecord(
+                $uploaded->fileId,
+                $uploaded->byteSize,
+                $this->channel,
+                time(),
+                $reason,
+            ),
+        );
     }
 
     /**
@@ -95,6 +216,10 @@ final class TelegramStorage
      *
      * `''` is valid content, so a miss cannot be signalled by an empty string — it throws
      * (D-14). getOrNull() is the explicit non-throwing form.
+     *
+     * Ordering matters for the failure TYPE: locate() runs before the fetch, so when the
+     * provider has dropped the file the gateway's NotFoundException wins and the failure type is
+     * the same whether or not the fetcher would also have noticed (SND-02).
      *
      * @throws NotFoundException when the key is absent or the provider reports the file gone
      * @throws StorageException  on any store or transport failure

@@ -38,6 +38,9 @@ final class FakeTelegramGateway implements TelegramGateway
     /** A-03: the provider reports the file is gone. */
     public bool $filePathIsNull = false;
 
+    /** Fail the next locate() once, for the replay-failure path. */
+    public bool $failNextLocate = false;
+
     /** Bytes download() hands back. */
     public string $bytes = '';
 
@@ -72,6 +75,12 @@ final class FakeTelegramGateway implements TelegramGateway
     {
         $this->callCount++;
         $this->capturedGetParams[] = ['file_id' => $fileId];
+
+        if ($this->failNextLocate) {
+            $this->failNextLocate = false;
+
+            throw new NotFoundException('the provider reports the file is gone');
+        }
 
         if ($this->filePathIsNull) {
             throw new NotFoundException('the provider reports no file path for this file id');

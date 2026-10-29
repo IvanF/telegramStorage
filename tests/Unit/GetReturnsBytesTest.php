@@ -220,15 +220,18 @@ final class GetReturnsBytesTest extends TestCase
     /**
      * A-04 at the seam, both directions. The unguarded read is not itself a suite failure
      * (failOnWarning is false), so this assertion is what makes dropping the guard observable.
+     *
+     * Asserts the GATEWAY's return value, not the client's: since 02-03 the client turns an
+     * empty file id into an orphan plus a typed throw, so the client no longer yields '' at all.
      */
     #[Test]
     public function testDocumentKeyPresenceDecidesTheFileId(): void
     {
-        $client = $this->client();
+        $this->byteFetcher->bytes = 'bytes';
 
         $this->gateway->omitDocumentKey = false;
-        $uploaded = $client->put('k1', $this->fixturePath());
-        self::assertNotSame('', $uploaded->fileId, 'positive control: the gateway reads the key at all');
+        $present = $this->gateway->upload('@my_activity', 'body', 'payload.txt');
+        self::assertNotSame('', $present->fileId, 'positive control: the gateway reads the key at all');
 
         $this->gateway->omitDocumentKey = true;
 
@@ -240,7 +243,7 @@ final class GetReturnsBytesTest extends TestCase
         });
 
         try {
-            $missing = $client->put('k2', $this->fixturePath());
+            $missing = $this->gateway->upload('@my_activity', 'body', 'payload.txt');
         } finally {
             restore_error_handler();
         }
