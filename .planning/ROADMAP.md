@@ -17,7 +17,7 @@ top of it.
 ## Phases
 
 - [x] **Phase 1: Baseline & harness** — map the codebase, lock the audit findings into failing tests (completed 2026-10-29)
-- [ ] **Phase 2: Core soundness** — durable store + honest contract (closes all Critical)
+- [x] **Phase 2: Core soundness** — durable store + honest contract (closes all Critical) (completed 2026-10-29)
 - [ ] **Phase 3: Dependency replacement** — drop vendored EOL stack, modernize the SDK boundary
 - [ ] **Phase 4: Packaging & API hardening** — real package, typed exceptions, limits, security
 - [ ] **Phase 5: Verification & release** — CI, docs, migration guide, tag v2.0.0
@@ -87,7 +87,7 @@ DUR-05, API-01, API-02, API-03, API-04, API-05, API-07
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
-- [ ] 02-04: Write-failure recovery path; remove all debug output; tilde/Windows/URL path handling
+- [x] 02-04: Write-failure recovery path; remove all debug output; tilde/Windows/URL path handling
 
 ### Phase 3: Dependency replacement
 

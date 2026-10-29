@@ -55,7 +55,6 @@ key_files:
   modified:
     - tests/Fakes/InMemoryStore.php
     - tests/Regression/StoreDurabilityTest.php
-    - tests/Support/LegacyStorageHarness.php
 decisions:
   - "JsonFileStore is deliberately NOT final and commit()/load() are protected: the crash-simulation test drives a pre-rename failure by subclassing, and 02-03 needs the same seam. Alternatives (an injectable callable seam) reach the same property; the plan forbids having both."
   - "Add of an isObjectMap() discriminator: json_decode(..., true) returns a PHP array for both a JSON object and a JSON list, so is_array() alone let '[1,2]' through as a key->record map. The top-level check is now key-sequence based."
