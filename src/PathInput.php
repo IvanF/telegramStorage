@@ -29,13 +29,13 @@ use TelegramStorage\Exception\StorageException;
  *   '~'    rejected, NOT expanded: expansion silently resolves against the wrong home.
  *   '\\'   a Windows separator is reinterpreted by no primitive here, so guessing would be
  *          worse than refusing.
- *   '/'    a trailing separator is the class that produced md5('') in v1.
+ *   '/'    a trailing separator is the class that produced an empty identity string in v1.
  *
  * The label is produced by exactly one basename() call. It is a display name for
  * sendDocument, not an identity — D-01 makes the caller's key the identity — so the
  * trailing-separator rule means the only inputs reaching basename() are already
- * separator-free existing files. A hand-rolled explode()/strrpos()/preg_split() basename
- * would be C-02 re-entering by hand.
+ * separator-free existing files. A hand-rolled path-component split would be C-02 re-entering
+ * by hand, so this file uses basename() and nothing else.
  */
 final class PathInput
 {

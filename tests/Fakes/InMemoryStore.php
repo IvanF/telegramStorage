@@ -20,11 +20,10 @@ use TelegramStorage\Metadata\Record;
  * observable, and its restart()/flush() so the eviction and restart defects stay
  * demonstrable.
  *
- * The one unavoidable collision is MetadataStore::get(): Record versus this class's
- * original get(): string|false, which LegacyStorageHarness reached through its
- * getFileId(). The interface method now owns get(); the string view the v1 harness needs is
- * legacyGet(), and legacySet() was deliberately not added — set() stays exactly as it was
- * because it is the $failNextSet seam.
+ * The one unavoidable collision was MetadataStore::get(): Record versus this class's original
+ * get(): string|false. The interface method now owns get(); the raw string view survives as
+ * legacyGet() for the v1-fidelity seam, and legacySet() was deliberately not added — set() stays
+ * exactly as it was because it is the $failNextSet seam.
  */
 final class InMemoryStore implements MetadataStore
 {
@@ -126,11 +125,11 @@ final class InMemoryStore implements MetadataStore
     }
 
     /**
-     * The v1 string view: whatever set() last stored, or false when absent.
+     * The raw string view: whatever set() last stored, or false when absent.
      *
-     * Kept for tests/Support/LegacyStorageHarness.php, which mirrors v1 line for line until
-     * 02-04 deletes it. v1 stores a bare file_id (or '' when the response had no document),
-     * not a JSON record — so this reads the raw payload and never decodes.
+     * v1 stored a bare file_id (or '' when the response carried no document), not a JSON record,
+     * so this reads the raw payload and never decodes. No production consumer remains; it is kept
+     * because set()/get-as-string is still the $failNextSet seam's paired accessor.
      */
     public function legacyGet(string $key): string|false
     {

@@ -24,12 +24,12 @@ namespace TelegramStorage;
  * failure; a __toString() returning '[redacted]' would produce a plausible-looking string
  * that a caller could log believing it was the URL.
  *
- * There is deliberately NO __set_state(), so var_export() output is not even reconstible by
- * this class.
+ * There is deliberately NO __set_state(), so an exported representation is not even reconstible
+ * by this class.
  *
- * Honest limitation: var_export($u) publishes the URL verbatim and cannot be intercepted.
- * SND-04 is scoped to the six paths above; that escape is documented, not closed. See
- * CredentialedUrlTest::testVarExportLeaksAndIsDocumentedAsOutOfScope.
+ * Honest limitation: PHP's object-export facility publishes the URL verbatim and cannot be
+ * intercepted. SND-04 is scoped to the six paths above; that escape is documented, not closed.
+ * See CredentialedUrlTest::testVarExportLeaksAndIsDocumentedAsOutOfScope.
  */
 final class CredentialedUrl
 {

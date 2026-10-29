@@ -5,7 +5,6 @@ parameters:
     level: 5
     paths:
         - src
-        - tests/Support
         - tests/Fakes
         - tests/Regression
     # The vendored Telegram SDK (vendor/api/) is a separate Composer tree kept in place

@@ -91,9 +91,9 @@ final class GetFileTest extends TestCase
     }
 
     /**
-     * Renamed from testJsonEncodeOfResultLeaksToken — a test named "…LeaksToken" that asserts no
-     * leak is a lie in the test list. This path is about the SERIALISATION of getUrl()'s return
-     * value, which is a different path from get()'s bytes.
+     * Renamed from the v1 characterization — a test whose name said the token leaks while
+     * asserting that it does not is a lie in the test list. This path is about the SERIALISATION
+     * of getUrl()'s return value, which is a different path from get()'s bytes.
      */
     #[Test]
     public function testJsonEncodeOfResultDoesNotLeakToken(): void
