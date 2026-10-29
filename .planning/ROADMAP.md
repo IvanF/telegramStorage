@@ -66,11 +66,11 @@ DUR-05, API-01, API-02, API-03, API-04, API-05, API-07
   6. Grepping the library for `echo|print|var_dump` outside tests returns nothing.
   7. A failed metadata write after a successful upload leaves a recorded recovery entry,
      never a silent orphan.
-**Plans**: 2/4 plans executed
+**Plans**: 3/4 plans executed
 
 - [x] 02-01-PLAN.md
 - [x] 02-02-PLAN.md
-- [ ] 02-03-PLAN.md
+- [x] 02-03-PLAN.md
 - [ ] 02-04-PLAN.md
 
 **Wave 1**
@@ -79,7 +79,7 @@ DUR-05, API-01, API-02, API-03, API-04, API-05, API-07
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 02-02: Key derivation from content hash; `put()`/`get()` contract; `getUrl()` token policy
+- [x] 02-02: Key derivation from content hash; `put()`/`get()` contract; `getUrl()` token policy
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
