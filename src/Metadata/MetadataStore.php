@@ -49,4 +49,30 @@ interface MetadataStore
 
     /** The durability class of this backend, so callers can warn (DUR-04). */
     public function durability(): Durability;
+
+    /**
+     * Record an upload whose pointer could not be written.
+     *
+     * D-16 / P-13: a separate method rather than one method plus a boolean flag — a flag is
+     * exactly what a later refactor flips. $key must begin with ORPHAN_PREFIX.
+     *
+     * @throws StorageException when the backend fails, or when $key lacks the prefix
+     */
+    public function putOrphan(string $key, OrphanRecord $orphan): void;
+
+    /**
+     * Every recovery record currently held, keyed by the full prefixed key.
+     *
+     * @return array<string, OrphanRecord>
+     *
+     * @throws StorageException
+     */
+    public function orphans(): array;
+
+    /**
+     * Drop a recovery record, typically after a successful replay.
+     *
+     * @throws StorageException
+     */
+    public function forgetOrphan(string $key): void;
 }

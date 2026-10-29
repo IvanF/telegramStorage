@@ -9,6 +9,7 @@ use TelegramStorage\Exception\InvalidResponseException;
 use TelegramStorage\Exception\StorageException;
 use TelegramStorage\Metadata\JsonFileStore;
 use TelegramStorage\Metadata\MetadataStore;
+use TelegramStorage\Metadata\OrphanRecord;
 use TelegramStorage\Metadata\Record;
 
 /**
@@ -144,8 +145,7 @@ final class JsonFileStoreTest extends MetadataStoreContractTestCase
      * D-10's rejection of an exclusive-lock write, stated as its actual consequence: a
      * crash during one write must leave the store byte-identical and every *other* key
      * readable.
-     */
-    #[Test]
+     */    #[Test]
     public function testForcedRenameFailureLeavesPreviousFileIntact(): void
     {
         $store = new JsonFileStore($this->directory);
@@ -173,5 +173,59 @@ final class JsonFileStoreTest extends MetadataStoreContractTestCase
         $reopened = new JsonFileStore($this->directory);
         self::assertSame('FILE_SURVIVOR', $reopened->get('survivor')->fileId, 'every prior key stays readable');
         self::assertFalse($reopened->has('doomed'), 'the failed write must not appear');
+    }
+
+    /**
+     * T-02-01, first direction: a caller cannot forge a recovery entry through put().
+     */
+    #[Test]
+    public function testReservedPrefixIsRejectedOnPut(): void
+    {
+        $store = new JsonFileStore($this->directory);
+
+        $this->expectException(StorageException::class);
+
+        $store->put(MetadataStore::ORPHAN_PREFIX . 'forged', Record::fromUpload('X', 1, 1700000000, '@c'));
+    }
+
+    /**
+     * T-02-01, second direction (P-13): the prefix is two-way, not one-way. putOrphan()
+     * must refuse a key that is missing the prefix, so the two paths cannot be confused.
+     */
+    #[Test]
+    public function testPutOrphanRequiresTheReservedPrefix(): void
+    {
+        $store = new JsonFileStore($this->directory);
+
+        $this->expectException(StorageException::class);
+
+        $store->putOrphan('unprefixed-key', OrphanRecord::fromRecord(
+            Record::fromUpload('X', 1, 1700000000, '@c'),
+            'metadata write failed',
+            1700000001,
+        ));
+    }
+
+    #[Test]
+    public function testOrphanRoundTripsAndCanBeForgotten(): void
+    {
+        $store = new JsonFileStore($this->directory);
+        $key = MetadataStore::ORPHAN_PREFIX . 'caller-key';
+        $orphan = OrphanRecord::fromRecord(
+            Record::fromUpload('FILE_LOST', 42, 1700000000, '@c'),
+            'metadata write failed',
+            1700000001,
+        );
+
+        $store->putOrphan($key, $orphan);
+
+        $orphans = (new JsonFileStore($this->directory))->orphans();
+        self::assertArrayHasKey($key, $orphans);
+        self::assertSame('FILE_LOST', $orphans[$key]->fileId);
+        self::assertFalse($store->has('caller-key'), 'an orphan must not land in the caller keyspace');
+
+        $store->forgetOrphan($key);
+
+        self::assertArrayNotHasKey($key, (new JsonFileStore($this->directory))->orphans());
     }
 }

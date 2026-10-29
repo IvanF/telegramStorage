@@ -81,6 +81,51 @@ class JsonFileStore implements MetadataStore
         return Durability::Durable;
     }
 
+    public function putOrphan(string $key, OrphanRecord $orphan): void
+    {
+        if (!str_starts_with($key, self::ORPHAN_PREFIX)) {
+            throw new StorageException(sprintf('an orphan key must begin with "%s"', self::ORPHAN_PREFIX));
+        }
+
+        $rows = $this->load();
+        $rows[$key] = $orphan->toArray();
+        $this->commit($rows);
+    }
+
+    /**
+     * @return array<string, OrphanRecord>
+     */
+    public function orphans(): array
+    {
+        $orphans = [];
+
+        foreach ($this->load() as $key => $payload) {
+            if (!str_starts_with((string) $key, self::ORPHAN_PREFIX)) {
+                continue;
+            }
+
+            if (!is_array($payload)) {
+                throw new InvalidResponseException(sprintf('the orphan record under key "%s" is not an object', $key));
+            }
+
+            $orphans[$key] = OrphanRecord::fromArray($payload);
+        }
+
+        return $orphans;
+    }
+
+    public function forgetOrphan(string $key): void
+    {
+        $rows = $this->load();
+
+        if (!array_key_exists($key, $rows)) {
+            return;
+        }
+
+        unset($rows[$key]);
+        $this->commit($rows);
+    }
+
     private function path(): string
     {
         return $this->directory . '/store.json';

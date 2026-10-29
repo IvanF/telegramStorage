@@ -8,6 +8,8 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use TelegramStorage\Metadata\JsonFileStore;
 use TelegramStorage\Metadata\Record;
+use TelegramStorage\TelegramStorage;
+use TelegramStorage\Tests\Fakes\InMemoryStore;
 
 /**
  * DUR-01, proven across a real process boundary.
@@ -73,6 +75,27 @@ final class StoreTracerTest extends TestCase
 
         self::assertIsArray($decoded, 'the child process did not emit a JSON object: ' . $child['stdout']);
         self::assertSame($record->toArray(), $decoded, 'a second process must read back the same record');
+    }
+
+    /**
+     * DUR-03: the store is resolved once, at construct, and never re-resolved per call.
+     *
+     * The counter is the fake's own — the client cannot influence it except by calling the
+     * store more than once, which is exactly what this asserts does not happen.
+     */
+    #[Test]
+    public function testClientHoldsOneStoreForItsLifetime(): void
+    {
+        $store = new InMemoryStore();
+        $client = new TelegramStorage('TOKEN', '@my_activity', $store);
+
+        $client->durability();
+        $client->durability();
+        $store->has('a');
+        $store->has('b');
+        $store->has('c');
+
+        self::assertSame(1, $store->connects, 'one client must open exactly one store connection');
     }
 
     /**
