@@ -11,14 +11,14 @@ net-new scope and must justify itself in the roadmap phase.
 
 ### Soundness (Core Value — blocks release)
 
-- [ ] **SND-01**: A save under key K, followed by a save of *different content* under
+- [x] **SND-01**: A save under key K, followed by a save of *different content* under
       key K, makes a subsequent get of K return the second content — never the first.
       Locks in a content hash in the key. *(closes A-01)*
 - [ ] **SND-02**: A get of a key whose Telegram file has been deleted returns a typed
       `NotFound` result, not a URL pointing at the API root. *(closes A-03)*
 - [ ] **SND-03**: A save whose `sendDocument` response lacks `document.file_id` raises a
       typed exception and performs no metadata write. *(closes A-04)*
-- [ ] **SND-04**: No code path returns a value containing the bot token. *(closes A-02, C-01)*
+- [x] **SND-04**: No code path returns a value containing the bot token. *(closes A-02, C-01)*
 - [ ] **SND-05**: A failed metadata write after a successful upload is either rolled back
       or recorded in a recovery log; it is never a silent orphan. *(closes B-01, B-02)*
 
@@ -37,18 +37,18 @@ net-new scope and must justify itself in the roadmap phase.
 
 ### API and contract
 
-- [ ] **API-01**: `get()` returns file bytes (per the promise in v1's own docblock). A
+- [x] **API-01**: `get()` returns file bytes (per the promise in v1's own docblock). A
       separate `getUrl()`/`stream()` exists for callers that want to avoid the second hop,
       and it returns a URL that does not embed the token — or documents that it does and
       marks it as such in the type. *(closes A-02)*
-- [ ] **API-02**: `put()` accepts a path or a stream, and the key is passed explicitly —
+- [x] **API-02**: `put()` accepts a path or a stream, and the key is passed explicitly —
       not derived from a basename behind the caller's back. *(closes A-01, C-02)*
 - [ ] **API-03**: Path handling uses `basename()`/`SplFileInfo`; `~`, Windows separators,
       trailing separators, URLs, and empty input are handled or rejected explicitly.
       *(closes C-02)*
-- [ ] **API-04**: `channel` is a required constructor argument with no default.
+- [x] **API-04**: `channel` is a required constructor argument with no default.
       *(closes C-03)*
-- [ ] **API-05**: Constructor rejects an empty/malformed token with a typed exception
+- [x] **API-05**: Constructor rejects an empty/malformed token with a typed exception
       before any network call. *(closes C-01)*
 - [ ] **API-06**: An autoloader is loaded via `require_once __DIR__`; the library is safe
       to include twice and from any CWD. *(closes C-04)*
