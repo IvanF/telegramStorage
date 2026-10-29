@@ -62,6 +62,8 @@ class JsonFileStore implements MetadataStore
 
         $payload = $rows[$key];
 
+        // The store file is untrusted input: load() can only prove the top level is an
+        // object, so an individual member may still be a scalar or a list.
         if (!is_array($payload)) {
             throw new InvalidResponseException(sprintf('the stored record under key "%s" is not an object', $key));
         }
@@ -166,7 +168,10 @@ class JsonFileStore implements MetadataStore
      * "fix" this with stat()/clearstatcache() around the read; that reintroduces the
      * read-then-reopen race.
      *
-     * @return array<string, array<string, mixed>>
+     * @return array<string, mixed> map of caller key -> decoded JSON member. The top level
+     *                              is proven to be an object, but individual members are
+     *                              whatever the file contains, so callers must still narrow
+     *                              before treating a member as a record.
      *
      * @throws InvalidResponseException
      * @throws StorageException
@@ -202,11 +207,28 @@ class JsonFileStore implements MetadataStore
             throw new InvalidResponseException('the metadata file is not valid JSON', 0, $e);
         }
 
-        if (!is_array($decoded)) {
+        // is_array() alone is not enough: with associative decoding a JSON list and a JSON
+        // object are both PHP arrays, so "[1,2]" would be read as a key->record map with
+        // integer keys (T-02-04). PHP lists decode to arrays with sequential int keys, so
+        // reject those explicitly.
+        if (!is_array($decoded) || !$this->isObjectMap($decoded)) {
             throw new InvalidResponseException('the metadata file does not contain an object');
         }
 
         /** @var array<string, array<string, mixed>> $decoded */
         return $decoded;
+    }
+
+    /**
+     * A decoded store must be a JSON object, not a JSON list.
+     *
+     * json_decode(..., true) returns an array for both, so the discriminator is the key
+     * sequence: a JSON list yields 0..n-1 in order, which a real key->record map cannot.
+     *
+     * @param array<array-key, mixed> $decoded
+     */
+    private function isObjectMap(array $decoded): bool
+    {
+        return $decoded === [] || array_keys($decoded) !== range(0, count($decoded) - 1);
     }
 }

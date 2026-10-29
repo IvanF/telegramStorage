@@ -1,0 +1,18 @@
+includes:
+    - vendor/phpstan/phpstan/conf/bleedingEdge.neon
+
+parameters:
+    level: 5
+    paths:
+        - src
+        - tests/Support
+        - tests/Fakes
+        - tests/Regression
+    # The vendored Telegram SDK (vendor/api/) is a separate Composer tree kept in place
+    # through Phase 1, so PHPStan's default autoloader discovery does not reach it.
+    # Load its autoloader explicitly. Phase 3 (plan 03-01) replaces the SDK; at that point
+    # this file should lose bootstrapFiles.
+    bootstrapFiles:
+        - vendor/api/autoload.php
+    excludePaths:
+        - vendor/*
