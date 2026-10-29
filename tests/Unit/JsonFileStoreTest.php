@@ -142,6 +142,29 @@ final class JsonFileStoreTest extends MetadataStoreContractTestCase
     }
 
     /**
+     * Regression (#code-review): a caller key may be any string, including a numeric one.
+     *
+     * A PHP array whose keys are "0", "1", "2", … in order IS a list, so plain json_encode would
+     * emit a JSON list at write time and the store could never read it back — the write would
+     * succeed and the entire store would then be unreadable. commit() forces object encoding for
+     * exactly this case.
+     */
+    #[Test]
+    public function testNumericStringKeysRoundTripThroughAReopenedStore(): void
+    {
+        $store = new JsonFileStore($this->directory);
+        $store->put('0', Record::fromUpload('FILE_ZERO', 1, 1700000000, '@c'));
+        $store->put('1', Record::fromUpload('FILE_ONE', 2, 1700000001, '@c'));
+        $store->put('named', Record::fromUpload('FILE_NAMED', 3, 1700000002, '@c'));
+
+        $reopened = new JsonFileStore($this->directory);
+
+        self::assertSame('FILE_ZERO', $reopened->get('0')->fileId);
+        self::assertSame('FILE_ONE', $reopened->get('1')->fileId);
+        self::assertSame('FILE_NAMED', $reopened->get('named')->fileId);
+    }
+
+    /**
      * D-10's rejection of an exclusive-lock write, stated as its actual consequence: a
      * crash during one write must leave the store byte-identical and every *other* key
      * readable.

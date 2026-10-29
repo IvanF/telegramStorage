@@ -163,7 +163,12 @@ class JsonFileStore implements MetadataStore
             throw new StorageException('could not create a temporary metadata file');
         }
 
-        $json = json_encode($rows, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+        // JSON_FORCE_OBJECT is load-bearing, not cosmetic. A PHP array whose keys happen to be
+        // "0", "1", "2", … in order IS a list, so plain json_encode emits "[…]" and the caller's
+        // keys are lost — the store would then be unreadable, since a list is rejected on load.
+        // A caller key is any string, including a numeric one, so the map must always encode as
+        // a JSON object.
+        $json = json_encode($rows, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_FORCE_OBJECT);
         $fh = fopen($tmp, 'wb');
 
         if ($fh === false) {
@@ -247,33 +252,30 @@ class JsonFileStore implements MetadataStore
         }
 
         try {
+            // Decode as objects first, purely to answer "was the top level a JSON object or a
+            // JSON list?". Associative decoding cannot answer that: both "[1,2]" and
+            // {"0":…, "1":…} become PHP arrays, and a caller key may legitimately be the
+            // string "0", so no key-sequence heuristic is sound here (T-02-04).
+            $shape = json_decode($raw, false, 512, JSON_THROW_ON_ERROR);
+        } catch (\JsonException $e) {
+            throw new InvalidResponseException('the metadata file is not valid JSON', 0, $e);
+        }
+
+        if (!$shape instanceof \stdClass) {
+            throw new InvalidResponseException('the metadata file does not contain an object');
+        }
+
+        try {
             $decoded = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
         } catch (\JsonException $e) {
             throw new InvalidResponseException('the metadata file is not valid JSON', 0, $e);
         }
 
-        // is_array() alone is not enough: with associative decoding a JSON list and a JSON
-        // object are both PHP arrays, so "[1,2]" would be read as a key->record map with
-        // integer keys (T-02-04). PHP lists decode to arrays with sequential int keys, so
-        // reject those explicitly.
-        if (!is_array($decoded) || !$this->isObjectMap($decoded)) {
+        if (!is_array($decoded)) {
             throw new InvalidResponseException('the metadata file does not contain an object');
         }
 
         /** @var array<string, array<string, mixed>> $decoded */
         return $decoded;
-    }
-
-    /**
-     * A decoded store must be a JSON object, not a JSON list.
-     *
-     * json_decode(..., true) returns an array for both, so the discriminator is the key
-     * sequence: a JSON list yields 0..n-1 in order, which a real key->record map cannot.
-     *
-     * @param array<array-key, mixed> $decoded
-     */
-    private function isObjectMap(array $decoded): bool
-    {
-        return $decoded === [] || array_keys($decoded) !== range(0, count($decoded) - 1);
     }
 }

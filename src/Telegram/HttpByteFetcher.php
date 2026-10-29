@@ -50,6 +50,10 @@ final class HttpByteFetcher implements ByteFetcher
             $bytes = file_get_contents($uri);
         } catch (RuntimeException $e) {
             throw new StorageException('the download failed', 0, $e);
+        } catch (\Throwable $e) {
+            // Anything else escaping the transport must not reach a caller with a message that
+            // could carry the URI. The literal message is the scrub, same as above.
+            throw new StorageException('the download failed', 0, $e);
         } finally {
             restore_error_handler();
         }
