@@ -43,7 +43,7 @@ net-new scope and must justify itself in the roadmap phase.
       marks it as such in the type. *(closes A-02)*
 - [x] **API-02**: `put()` accepts a path or a stream, and the key is passed explicitly —
       not derived from a basename behind the caller's back. *(closes A-01, C-02)*
-- [ ] **API-03**: Path handling uses `basename()`/`SplFileInfo`; `~`, Windows separators,
+- [x] **API-03**: Path handling uses `basename()`/`SplFileInfo`; `~`, Windows separators,
       trailing separators, URLs, and empty input are handled or rejected explicitly.
       *(closes C-02)*
 - [x] **API-04**: `channel` is a required constructor argument with no default.
@@ -52,7 +52,7 @@ net-new scope and must justify itself in the roadmap phase.
       before any network call. *(closes C-01)*
 - [ ] **API-06**: An autoloader is loaded via `require_once __DIR__`; the library is safe
       to include twice and from any CWD. *(closes C-04)*
-- [ ] **API-07**: No `echo`/`print`/`var_dump` anywhere outside tests and the demo.
+- [x] **API-07**: No `echo`/`print`/`var_dump` anywhere outside tests and the demo.
       *(closes B-04)*
 - [ ] **API-08**: All failures surface as one library exception hierarchy that
       distinguishes auth, not-found, too-large, rate-limit, and transport failures.
