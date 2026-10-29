@@ -1,0 +1,41 @@
+{
+    "name": "ivanf/telegram-storage",
+    "description": "Use a Telegram channel as a blob store, with a metadata pointer index.",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.1"
+    },
+    "require-dev": {
+        "phpstan/phpstan": "^2.0",
+        "phpunit/phpunit": "^10.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "TelegramStorage\\": "src/"
+        },
+        "classmap": [
+            "telegramStorage.php"
+        ]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "TelegramStorage\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "vendor-dir": "vendor"
+    },
+    "scripts": {
+        "lint": "find . -name \"*.php\" -not -path \"./vendor/*\" -print0 | xargs -0 -n1 php -l",
+        "stan": "phpstan analyse --no-progress -c phpstan.neon",
+        "test": "phpunit -c phpunit.xml.dist",
+        "test:regression": "phpunit -c phpunit-red.xml.dist",
+        "check": [
+            "@lint",
+            "@stan",
+            "@test"
+        ]
+    }
+}
