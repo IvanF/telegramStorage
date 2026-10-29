@@ -66,10 +66,16 @@ DUR-05, API-01, API-02, API-03, API-04, API-05, API-07
   6. Grepping the library for `echo|print|var_dump` outside tests returns nothing.
   7. A failed metadata write after a successful upload leaves a recorded recovery entry,
      never a silent orphan.
-**Plans**: 4 plans
+**Plans**: 1/4 plans executed
+
+- [x] 02-01-PLAN.md
+- [ ] 02-02-PLAN.md
+- [ ] 02-03-PLAN.md
+- [ ] 02-04-PLAN.md
+
 **Wave 1**
 
-- [ ] 02-01: `MetadataStore` interface + SQLite durable default + zero-extension fallback + cache-backed impl; one connection per client; backend selection fails at construct
+- [x] 02-01: `MetadataStore` interface + SQLite durable default + zero-extension fallback + cache-backed impl; one connection per client; backend selection fails at construct
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
