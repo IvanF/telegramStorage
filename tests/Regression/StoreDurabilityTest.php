@@ -100,7 +100,8 @@ final class StoreDurabilityTest extends TestCase
     public function testOneConnectionPerClient(): void
     {
         $store = new InMemoryStore();
-        $client = new TelegramStorage('TOKEN', '@my_activity', $store);
+        // A token of the shape 02-02's API-05 rule requires (one ':', non-empty sides).
+        $client = new TelegramStorage('123456789:secret', '@my_activity', $store);
 
         $client->durability();
         $store->put('caller-key', Record::fromUpload('FILE_ONE', 1, 1700000000, '@c'));

@@ -87,7 +87,7 @@ final class StoreTracerTest extends TestCase
     public function testClientHoldsOneStoreForItsLifetime(): void
     {
         $store = new InMemoryStore();
-        $client = new TelegramStorage('TOKEN', '@my_activity', $store);
+        $client = new TelegramStorage('123456789:secret', '@my_activity', $store);
 
         $client->durability();
         $client->durability();

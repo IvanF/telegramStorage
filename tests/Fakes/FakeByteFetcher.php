@@ -18,6 +18,9 @@ final class FakeByteFetcher implements ByteFetcher
     /** When set, fetch() throws it instead of returning bytes. */
     public ?\Throwable $failNextFetch = null;
 
+    /** @var array<string, string> per-file-path bytes, so distinct keys can resolve distinctly */
+    public array $bytesByPath = [];
+
     public function __construct(public ?string $bytes = null)
     {
     }
@@ -31,6 +34,10 @@ final class FakeByteFetcher implements ByteFetcher
             $this->failNextFetch = null;
 
             throw $throwable;
+        }
+
+        if (array_key_exists($filePath, $this->bytesByPath)) {
+            return $this->bytesByPath[$filePath];
         }
 
         if ($this->bytes === null) {

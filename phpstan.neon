@@ -16,9 +16,3 @@ parameters:
         - vendor/api/autoload.php
     excludePaths:
         - vendor/*
-    ignoreErrors:
-        # 02-01 builds only the constructor and durability() delegate; put()/get() in 02-02
-        # and the gateway seam in 02-03 are what read these three. Drop this block then.
-        -
-            message: '#Property TelegramStorage\\TelegramStorage\:\:\$(token|channel|allowTokenExposure) is never read, only written\.#'
-            path: src/TelegramStorage.php

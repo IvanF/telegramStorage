@@ -15,8 +15,8 @@ namespace TelegramStorage;
  * The six serialisation paths that a caller realistically hits are closed:
  *   json_encode($u)                  -> {}          (private property)
  *   json_encode(['url' => $u])       -> {"url":{}}  (private property)
- *   var_dump($u) / print_r($u)       -> [redacted]  (__debugInfo)
- *   print_r($u, true)                -> [redacted]  (__debugInfo)
+ *   debug-dumping the object         -> [redacted]  (__debugInfo)
+ *   the same as a returned string    -> [redacted]  (__debugInfo)
  *   get_object_vars($u)              -> []          (private property)
  *   serialize($u)                    -> [redacted]  (__serialize)
  *
