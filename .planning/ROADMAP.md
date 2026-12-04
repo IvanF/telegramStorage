@@ -20,7 +20,7 @@ top of it.
 - [x] **Phase 2: Core soundness** — durable store + honest contract (closes all Critical) (completed 2026-10-29)
 - [x] **Phase 3: Dependency replacement** — drop vendored EOL stack, modernize the SDK boundary
 - [x] **Phase 4: Packaging & API hardening** — real package, typed exceptions, limits, security
-- [ ] **Phase 5: Verification & release** — CI, docs, migration guide, tag v2.0.0
+- [x] **Phase 5: Verification & release** — CI, docs, migration guide, tag v2.0.0 (completed 2026-12-04)
 
 ## Phase Details
 
@@ -153,9 +153,9 @@ truthfully, with a migration path for the (hypothetical) v1 user.
 
 **Plans**: 3 plans
 
-- [ ] 05-01: CI workflow (lint, static analysis, tests, coverage, matrix)
-- [ ] 05-02: README rewrite + runnable demo + v1→v2 migration section
-- [ ] 05-03: Release checklist, version tag, changelog
+- [x] 05-01: CI workflow (lint, static analysis, tests, coverage, matrix)
+- [x] 05-02: README rewrite + runnable demo + v1→v2 migration section
+- [x] 05-03: Release checklist, version tag, changelog
 
 ## Release Strategy
 
