@@ -3,18 +3,18 @@ gsd_state_version: "1.0"
 milestone: v2
 current_phase: 4
 current_phase_name: Packaging & API hardening
-status: planning
-stopped_at: Phase 04 context gathered
-last_updated: "2026-12-04T09:51:51.817Z"
-last_activity: 2026-10-31
-last_activity_desc: Phase 03 complete — vendored SDK replaced with Guzzle 7, vendor/api/ deleted, autoload discipline cleaned up
-state_head: d7c71d72b0afc3ba4b9bfce950c5bac7f677258b
+status: complete
+stopped_at: Phase 04 complete — all 3 plans executed
+last_updated: "2026-12-04T10:42:27Z"
+last_activity: 2026-12-04
+last_activity_desc: Phase 04 complete — exception hierarchy + size limit (04-01), PSR-12 + strict_types pin (04-02), GPLv3 LICENSE + global class removal (04-03)
+state_head: d209e19a2ea6845b7b2a00b0eb246c5a184b8fd5
 progress:
   total_phases: 5
-  completed_phases: 3
-  total_plans: 7
-  completed_plans: 10
-  percent: 60
+  completed_phases: 4
+  total_plans: 16
+  completed_plans: 13
+  percent: 80
 ---
 
 # Project State

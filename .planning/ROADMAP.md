@@ -18,8 +18,8 @@ top of it.
 
 - [x] **Phase 1: Baseline & harness** — map the codebase, lock the audit findings into failing tests (completed 2026-10-29)
 - [x] **Phase 2: Core soundness** — durable store + honest contract (closes all Critical) (completed 2026-10-29)
-- [ ] **Phase 3: Dependency replacement** — drop vendored EOL stack, modernize the SDK boundary
-- [ ] **Phase 4: Packaging & API hardening** — real package, typed exceptions, limits, security
+- [x] **Phase 3: Dependency replacement** — drop vendored EOL stack, modernize the SDK boundary
+- [x] **Phase 4: Packaging & API hardening** — real package, typed exceptions, limits, security
 - [ ] **Phase 5: Verification & release** — CI, docs, migration guide, tag v2.0.0
 
 ## Phase Details
@@ -107,9 +107,9 @@ Laravel 5.4 global helpers through a vendored tree.
 
 **Plans**: 3 plans
 
-- [ ] 03-01: Choose and pin a maintained Telegram client; delete `vendor/api/`
-- [ ] 03-02: Isolate the SDK behind a thin adapter so the client is swappable
-- [ ] 03-03: `composer.json` + PSR-4 + autoload discipline; untrack vendor
+- [x] 03-01: Choose and pin a maintained Telegram client; delete `vendor/api/`
+- [x] 03-02: Isolate the SDK behind a thin adapter so the client is swappable
+- [x] 03-03: `composer.json` + PSR-4 + autoload discipline; untrack vendor
 
 ### Phase 4: Packaging & API hardening
 
@@ -131,9 +131,9 @@ limits, no security traps.
 
 **Plans**: 3 plans
 
-- [ ] 04-01: Exception hierarchy + limit enforcement with pre-flight size check
-- [ ] 04-02: Strict types, PSR-12 pass, namespace + PSR-4 finalization
-- [ ] 04-03: LICENSE, composer metadata, removal of the v1 global class
+- [x] 04-01: Exception hierarchy + limit enforcement with pre-flight size check
+- [x] 04-02: Strict types, PSR-12 pass, namespace + PSR-4 finalization
+- [x] 04-03: LICENSE, composer metadata, removal of the v1 global class
 
 ### Phase 5: Verification & release
 
