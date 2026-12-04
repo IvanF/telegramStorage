@@ -1,20 +1,20 @@
 ---
 gsd_state_version: "1.0"
 milestone: v2
-current_phase: 4
-current_phase_name: Packaging & API hardening
-status: complete
-stopped_at: Phase 04 complete — all 3 plans executed
-last_updated: "2026-12-04T10:42:27Z"
+current_phase: 5
+current_phase_name: Verification & release
+status: planned
+stopped_at: Phase 05 planned — RESEARCH, CONTEXT, DISCUSSION-LOG, and 3 PLANs written (05-01 CI, 05-02 README/demo/migration, 05-03 release/tag)
+last_updated: "2026-12-04"
 last_activity: 2026-12-04
-last_activity_desc: Phase 04 complete — exception hierarchy + size limit (04-01), PSR-12 + strict_types pin (04-02), GPLv3 LICENSE + global class removal (04-03)
+last_activity_desc: Phase 05 planned — CI workflow + coverage (05-01), README rewrite + runnable demo + v1→v2 migration (05-02), release checklist + CHANGELOG + v2.0.0 tag (05-03)
 state_head: d209e19a2ea6845b7b2a00b0eb246c5a184b8fd5
 progress:
   total_phases: 5
   completed_phases: 4
-  total_plans: 16
+  total_plans: 19
   completed_plans: 13
-  percent: 80
+  percent: 84
 ---
 
 # Project State
@@ -28,10 +28,10 @@ See: .planning/PROJECT.md (updated 2026-02-14)
 
 ## Current Position
 
-Phase: 3 — Dependency replacement
-Plan: Not started
-Status: Ready to plan
-Last activity: 2026-10-29 — Phase 02 complete, transitioned to Phase 3
+Phase: 5 — Verification & release
+Plan: All 3 plans written (05-01, 05-02, 05-03)
+Status: Planned — ready to execute
+Last activity: 2026-12-04 — Phase 05 planned
 
 Progress: [██████░░░░] 60%
 

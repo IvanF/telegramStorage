@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  lint-stan-test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['8.1', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: dom, curl, json, mbstring, xml, pdo, pdo_sqlite
+          coverage: none
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Lint (PHP syntax)
+        run: composer lint
+
+      - name: Static analysis
+        run: composer stan
+
+      - name: Run tests
+        run: composer test
+
+  coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          extensions: dom, curl, json, mbstring, xml, pdo, pdo_sqlite
+          coverage: none
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Install pcov coverage driver
+        run: |
+          pecl install pcov
+          echo "extension=pcov.so" >> "$(php -r 'echo php_ini_loaded_file();')"
+
+      - name: Run tests with coverage
+        run: vendor/bin/phpunit -c phpunit.xml.dist --coverage-clover=coverage.clover
+
+      - name: Enforce coverage floor (80% over src/)
+        run: |
+          php -r '
+            $cov = simplexml_load_file("coverage.clover");
+            $attrs = $cov->project->metrics->attributes();
+            $rate = (float) $attrs["line-rate"];
+            echo "coverage line-rate over src/: $rate\n";
+            exit($rate >= 0.80 ? 0 : 1);
+          '
