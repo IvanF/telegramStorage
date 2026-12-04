@@ -12,6 +12,7 @@ use TelegramStorage\Exception\TokenExposureNotAcknowledgedException;
 use TelegramStorage\Metadata\MetadataStore;
 use TelegramStorage\Metadata\OrphanRecord;
 use TelegramStorage\Metadata\Record;
+use TelegramStorage\SizeLimit;
 use TelegramStorage\Telegram\ByteFetcher;
 use TelegramStorage\Telegram\TelegramGateway;
 use TelegramStorage\Telegram\UploadedFile;
@@ -30,6 +31,7 @@ use TelegramStorage\Telegram\UploadedFile;
 final class TelegramStorage
 {
     private readonly MetadataStore $store;
+    private readonly SizeLimit $sizeLimit;
 
     public function __construct(
         private readonly string $token,
@@ -38,6 +40,7 @@ final class TelegramStorage
         private readonly ?TelegramGateway $gateway = null,
         private readonly ?ByteFetcher $byteFetcher = null,
         private readonly bool $allowTokenExposure = false,
+        ?SizeLimit $sizeLimit = null,
     ) {
         self::validateToken($this->token);
 
@@ -46,6 +49,7 @@ final class TelegramStorage
         }
 
         $this->store = $store;
+        $this->sizeLimit = $sizeLimit ?? SizeLimit::fromEnv();
     }
 
     /**
@@ -95,6 +99,9 @@ final class TelegramStorage
         // 2. body
         $gateway = $this->requireGateway();
         $resolved = PathInput::resolve($body);
+
+        // 2.5. size limit — enforced before any upload reaches the gateway (SIZ-01)
+        $this->sizeLimit->assertFits($resolved->label, strlen($resolved->contents));
 
         // 3. upload — past this point nothing can be undone
         $uploaded = $gateway->upload($this->channel, $resolved->contents, $resolved->label);
