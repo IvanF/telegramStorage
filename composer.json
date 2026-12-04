@@ -2,7 +2,7 @@
     "name": "ivanf/telegram-storage",
     "description": "Use a Telegram channel as a blob store, with a metadata pointer index.",
     "type": "library",
-    "license": "MIT",
+    "license": "GPL-3.0-only",
     "require": {
         "php": ">=8.1",
         "guzzlehttp/guzzle": "^7.8"
