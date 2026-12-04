@@ -1,0 +1,16 @@
+{
+  "workflow": {
+    "research": true,
+    "plan_check": true,
+    "verifier": true,
+    "auto_advance": false,
+    "compact_content": true,
+    "text_mode": true,
+    "_auto_chain_active": false
+  },
+  "commit_docs": true,
+  "git": {
+    "branching_strategy": "none",
+    "allow_default_branch_commits": true
+  }
+}

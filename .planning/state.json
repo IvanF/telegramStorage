@@ -1,0 +1,38 @@
+{
+  "contract": "1.0.0",
+  "flavor": "core",
+  "milestone": "v2",
+  "phases": [
+    {
+      "number": "1",
+      "name": "Baseline & harness",
+      "status": "complete"
+    },
+    {
+      "number": "2",
+      "name": "Core soundness",
+      "status": "complete"
+    },
+    {
+      "number": "3",
+      "name": "Dependency replacement",
+      "status": "complete"
+    },
+    {
+      "number": "4",
+      "name": "Packaging & API hardening",
+      "status": "in_progress"
+    },
+    {
+      "number": "5",
+      "name": "Verification & release",
+      "status": "pending"
+    }
+  ],
+  "next": {
+    "command": "/gsd:progress --next",
+    "label": "Advance to the next step (plan phase 4)",
+    "reason": "Phase 3 of 5 — complete; phase 4 needs a plan"
+  },
+  "updated_at": "2026-10-31T02:00:00.000Z"
+}

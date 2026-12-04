@@ -1,0 +1,5 @@
+/vendor/
+/build/
+.phpunit.result.cache
+.phpunit.cache/
+.phpunit.cache-red/
